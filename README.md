@@ -12,6 +12,12 @@ the live map at [pulse.errata.page](https://pulse.errata.page).
 > they publish alert regimes, and from public relay channels everywhere else. It can be late, and it can
 > miss an all-clear. Always follow your regional authorities and the MChS app.
 
+## How this differs from the docs
+
+The [API docs](https://api.errata.page/docs/#home-assistant) have copy-paste snippets for the same
+thing. This repo adds a generator for any set of regions (one `binary_sensor` + one kind `sensor` per region,
+from a single request a minute) and a boot test on a real Home Assistant (`test.md`).
+
 ## What you get
 
 One REST sensor polls `/api/v1/active` **once a minute** (the API's fair-use limit) for all regions at
@@ -22,9 +28,10 @@ once. For each region you choose, you get:
 | `binary_sensor.air_alert_<region>` | `on` while any alert is declared (device class `safety`) | |
 | `sensor.air_alert_kind_<region>` | `clear`, `uav`, `missile` or `uav+missile` | `since` (UTC), `stale`, `source` (`official` or `relay`) |
 
-`stale: true` means the region's channel has posted nothing for hours without an all-clear. The map
-shows those regions hatched, because the alert may in fact be over. Treat a stale alert as
-"unknown", not "on".
+`stale: true` means the region has had no new word for 4 hours or more, and the alert has not been called off
+either. The map draws these regions hatched. Sometimes the alert really is still on. Sometimes the channel
+just never posted the all-clear: on 30 Nov-2 Dec Kaluga went 31.8 hours without a word before its MChS
+all-clear. Decide what your automation should do with it.
 
 If the API can't be reached, the sensors go `unavailable`. They don't fall back to `clear`.
 
