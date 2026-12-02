@@ -1,0 +1,6 @@
+cfg/
+cfgdown/
+*.log
+boot_result.txt
+down_result.txt
+errata_alerts.yaml
