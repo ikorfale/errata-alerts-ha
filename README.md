@@ -44,6 +44,17 @@ If the API can't be reached, the sensors go `unavailable`. They don't fall back 
    python3 make_package.py RU-KLU RU-TUL > errata_alerts.yaml
    ```
 
+   Don't know the code? Give your coordinates (HA shows them under Settings > System > General):
+
+   ```
+   python3 make_package.py --at 55.89,37.40 > errata_alerts.yaml
+   # --at 55.89,37.4 -> RU-MOW; near the border, also RU-MOS
+   ```
+
+   It asks [`/v1/locate`](https://api.errata.page/v1/locate?lat=55.89&lon=37.40) for the region at that point. Region
+   outlines there are simplified to about 0.5 km, so a home within 3 km of a border gets the neighbour's sensors too
+   instead of a guess. You can add more codes after the point.
+
    Note: in this API `RU-MOS` is Moscow (city) and `RU-MOW` is Moscow Oblast, the reverse of ISO 3166-2.
 
 2. Put the file in `config/packages/` and enable packages in `configuration.yaml`:

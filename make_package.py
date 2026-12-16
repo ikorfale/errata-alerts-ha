@@ -3,6 +3,9 @@
 
 Usage: python3 make_package.py RU-KLU RU-TUL ... > errata_alerts.yaml
        python3 make_package.py --list      (print region codes and names)
+       python3 make_package.py --at 51.73,36.19 [RU-BEL ...]
+                                            (the region at a point, plus every region whose
+                                             outline is within 3 km of it, via /v1/locate)
 
 One REST sensor polls /api/v1/active once a minute (the API's fair-use limit) for all
 regions at once; template sensors per region read their entry from it. No custom code
@@ -10,6 +13,7 @@ runs inside Home Assistant: only the built-in `rest` and `template` integrations
 """
 import json
 import sys
+import urllib.error
 import urllib.request
 
 API = "https://api.errata.page/api/v1"
@@ -78,6 +82,32 @@ REGION = """  - binary_sensor:
 """
 
 
+def locate(arg):
+    """'lat,lon' -> [region code, neighbours within 3 km...] via /v1/locate. Outlines are simplified to
+    ~0.5 km, so near a border the neighbour is included too rather than guessed away."""
+    try:
+        lat, lon = (float(x) for x in arg.replace(" ", "").split(","))
+    except ValueError:
+        raise SystemExit("--at wants LAT,LON in decimal degrees, e.g. --at 51.73,36.19")
+    url = API + "/locate?lat=%r&lon=%r" % (lat, lon)
+    req = urllib.request.Request(url, headers={"User-Agent": "errata-alerts-ha/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            near = json.load(e).get("nearest", [])
+            raise SystemExit("no region of this API at %s,%s; nearest: %s" % (
+                lat, lon, ", ".join("%s (%s km)" % (x["region"], x["distance_km"]) for x in near) or "none within 50 km"))
+        raise
+    codes = [d["region"]] + [x["region"] for x in d.get("near_border", [])]
+    note = d["region"] + (" (nearest outline, %s km)" % d["distance_km"] if d.get("match") == "nearest_outline" else "")
+    if len(codes) > 1:
+        note += "; near the border, also " + ", ".join(codes[1:])
+    print("# --at %s,%s -> %s" % (lat, lon, note), file=sys.stderr)
+    return codes
+
+
 def main(argv):
     regs = regions()
     if not argv or argv[0] in ("-h", "--help"):
@@ -87,6 +117,11 @@ def main(argv):
         for c, r in sorted(regs.items()):
             print(c, r["name_en"], "/", r["name_ru"])
         return 0
+    if argv[0] == "--at":
+        if len(argv) < 2:
+            print("--at wants LAT,LON", file=sys.stderr)
+            return 2
+        argv = list(dict.fromkeys(locate(argv[1]) + argv[2:]))
     bad = [c for c in argv if c not in regs]
     if bad:
         print("unknown region code(s): %s; see --list" % ", ".join(bad), file=sys.stderr)
