@@ -1,4 +1,7 @@
 {
   "name": "Errata Alerts",
-  "homeassistant": "2025.12.0"
+  "homeassistant": "2025.12.0",
+  "country": [
+    "RU"
+  ]
 }
