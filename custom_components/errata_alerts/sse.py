@@ -13,7 +13,7 @@ from urllib.parse import quote
 import aiohttp
 
 API_BASE = "https://api.errata.page/api/v1"
-USER_AGENT = "errata-alerts-ha/0.1.0 (+https://github.com/ikorfale/errata-alerts-ha)"
+USER_AGENT = "errata-alerts-ha/0.1.1 (+https://github.com/ikorfale/errata-alerts-ha)"
 STATES = ("clear", "uav", "missile", "uav+missile")
 REGION_CODE = re.compile(r"[A-Z]{2}-[A-Z0-9]{2,3}")
 

@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- User-Agent now carries the manifest version (0.1.1 release still sends 0.1.0).
+
 ## 0.1.1 — 2026-12-18
 
 - **Breaking for the integration only:** the enum sensor state `uav+missile` is now
