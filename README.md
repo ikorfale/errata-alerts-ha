@@ -14,6 +14,9 @@ one live connection for all the regions you choose. There is also a
 Requires Home Assistant 2025.12 or later and [HACS](https://www.hacs.xyz/docs/use/).
 The integration uses Home Assistant's HTTP session and needs no additional Python packages.
 
+One click: [![Open your Home Assistant instance and open this repository in HACS / the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ikorfale&repository=errata-alerts-ha&category=integration)
+(the link opens HACS before Home Assistant 2026.11 and the built-in Marketplace after; it offers to add the repository, then go to step 2). By hand:
+
 1. In HACS, open **⋮ → [Custom repositories](https://www.hacs.xyz/docs/faq/custom_repositories/)**.
    Enter `https://github.com/ikorfale/errata-alerts-ha`, select **Integration**, and click **Add**.
 2. Find **Errata Alerts** in HACS, download it, and restart Home Assistant.
