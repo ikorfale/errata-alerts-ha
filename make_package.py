@@ -17,10 +17,11 @@ import urllib.error
 import urllib.request
 
 API = "https://api.errata.page/api/v1"
+USER_AGENT = "errata-alerts-ha/1.0 (+https://github.com/ikorfale/errata-alerts-ha)"
 
 
 def regions():
-    req = urllib.request.Request(API + "/regions", headers={"User-Agent": "errata-alerts-ha/1.0"})
+    req = urllib.request.Request(API + "/regions", headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=20) as r:
         return {x["code"]: x for x in json.load(r)["regions"]}
 
@@ -34,7 +35,7 @@ rest:
     scan_interval: 60
     timeout: 20
     headers:
-      User-Agent: errata-alerts-ha/1.0 (Home Assistant package)
+      User-Agent: "{user_agent} Home Assistant package"
     sensor:
       - name: errata alerts active
         unique_id: errata_alerts_active
@@ -90,7 +91,7 @@ def locate(arg):
     except ValueError:
         raise SystemExit("--at wants LAT,LON in decimal degrees, e.g. --at 51.73,36.19")
     url = API + "/locate?lat=%r&lon=%r" % (lat, lon)
-    req = urllib.request.Request(url, headers={"User-Agent": "errata-alerts-ha/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             d = json.load(r)
@@ -126,7 +127,7 @@ def main(argv):
     if bad:
         print("unknown region code(s): %s; see --list" % ", ".join(bad), file=sys.stderr)
         return 2
-    out = [HEAD.format(api=API)]
+    out = [HEAD.format(api=API, user_agent=USER_AGENT)]
     for c in argv:
         out.append(REGION.format(code=c, name=regs[c]["name_en"], slug=c.lower().replace("-", "_")))
     sys.stdout.write("".join(out))

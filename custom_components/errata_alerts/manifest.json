@@ -1,0 +1,14 @@
+{
+  "domain": "errata_alerts",
+  "name": "Errata Alerts",
+  "categories": ["weather_alerts.public_warnings"],
+  "codeowners": ["@ikorfale"],
+  "config_flow": true,
+  "documentation": "https://github.com/ikorfale/errata-alerts-ha",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/ikorfale/errata-alerts-ha/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

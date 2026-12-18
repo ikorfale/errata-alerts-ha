@@ -1,0 +1,57 @@
+{
+  "title": "Errata Alerts",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Choose at least one region. If the list is unavailable, enter region codes separated by commas, such as RU-BEL, RU-KRS.",
+        "data": {
+          "regions": "Regions",
+          "app_name": "Application name"
+        },
+        "data_description": {
+          "app_name": "If supplied, this name is sent to errata.page in the User-Agent header."
+        }
+      }
+    },
+    "error": {
+      "invalid_regions": "Select a region or enter valid region codes, such as RU-BEL or UA-43.",
+      "invalid_app_name": "Use only printable ASCII characters for the application name."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Choose at least one region. If the list is unavailable, enter region codes separated by commas, such as RU-BEL, RU-KRS.",
+        "data": {
+          "regions": "Regions",
+          "app_name": "Application name"
+        },
+        "data_description": {
+          "app_name": "If supplied, this name is sent to errata.page in the User-Agent header."
+        }
+      }
+    },
+    "error": {
+      "invalid_regions": "Select a region or enter valid region codes, such as RU-BEL or UA-43.",
+      "invalid_app_name": "Use only printable ASCII characters for the application name."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alert": {
+        "name": "Air alert"
+      }
+    },
+    "sensor": {
+      "alert_kind": {
+        "name": "Air alert kind",
+        "state": {
+          "clear": "Clear",
+          "uav": "UAV threat",
+          "missile": "Missile threat",
+          "uav+missile": "UAV and missile threats"
+        }
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ rest:
     scan_interval: 60
     timeout: 20
     headers:
-      User-Agent: errata-alerts-ha/1.0 (Home Assistant package)
+      User-Agent: "errata-alerts-ha/1.0 (+https://github.com/ikorfale/errata-alerts-ha) Home Assistant package"
     sensor:
       - name: errata alerts active
         unique_id: errata_alerts_active

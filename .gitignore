@@ -4,3 +4,7 @@ cfgdown/
 boot_result.txt
 down_result.txt
 errata_alerts.yaml
+
+__pycache__/
+.pytest_cache/
+.venv/
