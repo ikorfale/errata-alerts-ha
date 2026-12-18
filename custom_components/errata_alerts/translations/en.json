@@ -49,7 +49,7 @@
           "clear": "Clear",
           "uav": "UAV threat",
           "missile": "Missile threat",
-          "uav+missile": "UAV and missile threats"
+          "uav_missile": "UAV and missile threats"
         }
       }
     }

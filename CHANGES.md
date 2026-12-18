@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.1 — 2026-12-18
+
+- **Breaking for the integration only:** the enum sensor state `uav+missile` is now
+  `uav_missile`. Home Assistant translation keys cannot contain `+`, and hassfest
+  rejected the integration. Update automations that match `uav+missile`. The API and
+  the YAML package (Option B) keep `uav+missile`.
+- CI now runs the HACS action and hassfest on every push and weekly.
+
 ## 0.1.0 — 2026-12-18
 
 - Added **Errata Alerts** as a HACS custom integration. Setup and options support

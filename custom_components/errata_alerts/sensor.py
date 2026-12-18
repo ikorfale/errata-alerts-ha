@@ -10,6 +10,14 @@ from . import ErrataConfigEntry
 from .entity import ErrataEntity
 from .sse import STATES
 
+
+def ha_state(api_state: str | None) -> str | None:
+    """Map an API state to a valid Home Assistant enum option (no "+")."""
+    return None if api_state is None else api_state.replace("+", "_")
+
+
+OPTIONS = [ha_state(s) for s in STATES]
+
 PARALLEL_UPDATES = 0
 
 
@@ -27,14 +35,14 @@ class AlertKindSensor(ErrataEntity, SensorEntity):
     """Expose the API state and details of an active alert."""
 
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options: ClassVar[list[str]] = list(STATES)
+    _attr_options: ClassVar[list[str]] = OPTIONS
     _attr_translation_key = "alert_kind"
     _attr_icon = "mdi:shield-alert-outline"
 
     @property
     def native_value(self) -> str | None:
         """Return the state code for use in automations."""
-        return self._stream.watch(self._region)
+        return ha_state(self._stream.watch(self._region))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

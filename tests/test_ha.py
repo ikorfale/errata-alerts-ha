@@ -115,9 +115,9 @@ async def test_setup_push_and_options(hass, api):
     await response.write(
         f"event: state\ndata: {json.dumps({'active': [alert]})}\n\n".encode()
     )
-    kind = await wait_state(hass, "sensor.ru_krs_air_alert_kind", "uav+missile")
+    kind = await wait_state(hass, "sensor.ru_krs_air_alert_kind", "uav_missile")
     assert kind.attributes["device_class"] == "enum"
-    assert set(kind.attributes["options"]) == {"clear", "uav", "missile", "uav+missile"}
+    assert set(kind.attributes["options"]) == {"clear", "uav", "missile", "uav_missile"}
     for key in ("region", "since", "stale", "source"):
         assert kind.attributes[key] == alert[key]
     binary = hass.states.get("binary_sensor.ru_krs_air_alert")

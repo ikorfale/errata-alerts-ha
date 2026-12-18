@@ -35,7 +35,7 @@ Check the actual IDs under **Settings → Devices & services → Entities** befo
 | Entity | State |
 | --- | --- |
 | `binary_sensor.ru_klu_air_alert` | A safety sensor. `on` during any alert and `off` after an all-clear. |
-| `sensor.ru_klu_air_alert_kind` | An enum with values `clear`, `uav`, `missile`, and `uav+missile`. |
+| `sensor.ru_klu_air_alert_kind` | An enum with values `clear`, `uav`, `missile`, and `uav_missile` (the API's `uav+missile`; Home Assistant enum options cannot contain `+`). |
 
 The enum also exposes `region`, `since` (UTC), `source` (`official` or `relay`), and
 `stale`. A stale alert means the source has been silent for at least four hours
@@ -50,7 +50,7 @@ automation:
     triggers:
       - trigger: state
         entity_id: sensor.ru_klu_air_alert_kind
-        to: ["uav", "missile", "uav+missile"]
+        to: ["uav", "missile", "uav_missile"]
     actions:
       - action: notify.notify
         data:
