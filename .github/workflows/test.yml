@@ -26,5 +26,5 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375
+      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375 "habluetooth<10"  # 10.0 removed a name this test kit patches
       - run: python -m pytest -q tests/test_ha.py
