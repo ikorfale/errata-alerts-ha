@@ -13,7 +13,7 @@ from urllib.parse import quote
 import aiohttp
 
 API_BASE = "https://api.errata.page/api/v1"
-USER_AGENT = "errata-alerts-ha/0.1.1 (+https://github.com/ikorfale/errata-alerts-ha)"
+USER_AGENT = "errata-alerts-ha/0.1.2 (+https://github.com/ikorfale/errata-alerts-ha)"
 STATES = ("clear", "uav", "missile", "uav+missile")
 REGION_CODE = re.compile(r"[A-Z]{2}-[A-Z0-9]{2,3}")
 
@@ -134,6 +134,7 @@ class AlertStream:
         self._unavailable_after = unavailable_after
         self._expiry: asyncio.TimerHandle | None = None
         self._failures = 0
+        self._source_stale = False
         self._next_poll = 0.0
         self._etag: str | None = None
         self._cached: Record | None = None
@@ -160,7 +161,8 @@ class AlertStream:
         if self._expiry:
             self._expiry.cancel()
             self._expiry = None
-        self.available = True
+        # A live connection to a server whose own data stopped is not fresh data.
+        self.available = not self._source_stale
         if self.connected:
             self._failures = 0
         else:
@@ -183,11 +185,21 @@ class AlertStream:
         # Never replace an alert with clear because of a broken snapshot.
         changed = states != self.states
         self.states = states
+        self._source_stale = bool(snapshot.get("data_warning"))
         if self.connected:
             self.last_stream_update = snapshot.get("updated")
         self._updated()
         if self._on_state and (not cached or changed):
             self._on_state(snapshot)
+
+    def _notice(self, notice: Record) -> None:
+        """Follow the server's own word on whether its alert data is updating."""
+        kind = notice.get("type") if isinstance(notice, dict) else None
+        if kind not in ("data_stale", "data_fresh"):
+            return
+        self._source_stale = kind == "data_stale"
+        if self.states:
+            self._updated()
 
     async def _region(self, region: str) -> Record:
         if not self._use_region_path:
@@ -264,6 +276,8 @@ class AlertStream:
                     self._snapshot(json.loads(frame.data))
                 elif frame.event in ("change", "retraction", "provisional_cleared"):
                     await self._change(json.loads(frame.data))
+                elif frame.event == "notice":
+                    self._notice(json.loads(frame.data))
 
     async def _poll(self) -> None:
         headers = self._headers.copy()

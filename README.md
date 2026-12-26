@@ -77,6 +77,8 @@ is clear. Subsequent changes and corrections update the sensors immediately.
   reading for up to five minutes unless a successful poll or stream update refreshes
   it. If both sources stay down, the sensors become `unavailable`. An outage never
   implies an all-clear.
+- If the connection is fine but the server's own data stops updating for five minutes,
+  the server says so and the sensors become `unavailable` until it is fresh again.
 
 **Moving from YAML** — Remove the old package from `config/packages/` and restart
 Home Assistant to stop the minute-by-minute requests. Update dashboards and

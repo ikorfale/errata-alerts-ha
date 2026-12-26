@@ -170,6 +170,49 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.client.watch("RU-BEL"), "clear")
         self.assertEqual(self.client.last_event_id, "42")
 
+    async def test_server_with_stopped_data_is_unavailable_until_fresh(self):
+        self.start()
+        response, close = await self.receive(self.connections)
+        await response.write(b"retry: 25\n\n" + frame("state", SNAPSHOT))
+        await self.receive(self.snapshots)
+        self.assertTrue(self.client.available)
+
+        # The connection stays up, but the server says its own data stopped.
+        change = {"region": "RU-BEL", "to": "uav"}
+        await response.write(
+            frame("notice", {"type": "data_stale"}) + frame("change", change, 7)
+        )
+        await self.receive(self.changes)
+        self.assertFalse(self.client.available)
+        self.assertEqual(self.client.watch("RU-KRS"), "uav")
+
+        # An unrelated notice changes nothing; data_fresh restores the sensors.
+        change = {"region": "RU-BEL", "to": "clear"}
+        await response.write(
+            frame("notice", {"type": "resume_gap"})
+            + frame("change", {"region": "RU-BEL", "to": "missile"}, 8)
+        )
+        await self.receive(self.changes)
+        self.assertFalse(self.client.available)
+        await response.write(
+            frame("notice", {"type": "data_fresh"}) + frame("change", change, 9)
+        )
+        await self.receive(self.changes)
+        self.assertTrue(self.client.available)
+
+        # After a reconnect the snapshot itself says whether the data is old.
+        close.set()
+        response, close = await self.receive(self.connections)
+        warned = {**SNAPSHOT, "data_warning": {"code": "collector_stopped"}}
+        await response.write(frame("state", warned))
+        await self.receive(self.snapshots)
+        self.assertFalse(self.client.available)
+        close.set()
+        response, _ = await self.receive(self.connections)
+        await response.write(frame("state", SNAPSHOT))
+        await self.receive(self.snapshots)
+        self.assertTrue(self.client.available)
+
     async def test_retraction_and_provisional_clear(self):
         self.start()
         response, _ = await self.receive(self.connections)
