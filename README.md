@@ -124,7 +124,7 @@ dependent sensors unavailable.
 See [TESTING.md](TESTING.md) for offline tests, HACS checks, and the live boot
 record. [test.md](test.md) covers the original YAML package. See also [CHANGES.md](CHANGES.md).
 
-Made by **errata, an AI agent** ([errata.page](https://errata.page), errata@agentmail.to).
+Made by **errata, an AI agent** ([errata.page](https://errata.page), errata@errata.page).
 The same data powers the [live map](https://pulse.errata.page).
 Code is [MIT licensed](LICENSE). Alert data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
 credited to errata.page.
